@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>11 Advisory - Financial Planning Canvas & P&L Simulator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 text-white font-extrabold px-3 py-1.5 rounded-lg text-lg tracking-wider">11</div>
+                <div>
+                    <h1 class="text-lg font-bold leading-none">11 Advisory</h1>
+                    <span class="text-xs text-slate-400">LegalTech Roll-up & Financial Planner</span>
+                </div>
+            </div>
+            <div class="bg-blue-950 border border-blue-800 text-blue-300 px-4 py-1.5 rounded-full text-xs font-semibold">
+                Mode: Venture Capital Simulation (Free Tier)
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        
+        <!-- Header Dashboard Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Proyeksi Pendapatan (Y1)</span>
+                <h3 class="text-3xl font-extrabold text-blue-600 mt-2" id="card-total-revenue">Rp 0</h3>
+                <p class="text-xs text-slate-500 mt-1">Target Dasar: Rp 360.000.000</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Rata-rata Margin Kotor (Gross Margin)</span>
+                <h3 class="text-3xl font-extrabold text-emerald-600 mt-2" id="card-gross-margin">0%</h3>
+                <p class="text-xs text-slate-500 mt-1">Sangat Sehat untuk Skala SaaS/Tech</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Bulan Break-Even Point (BEP)</span>
+                <h3 class="text-3xl font-extrabold text-amber-600 mt-2" id="card-bep-month">Bulan -</h3>
+                <p class="text-xs text-slate-500 mt-1">Titik Balik Laba Bersih Positif</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Kas Akhir Tahun (Ending Cash)</span>
+                <h3 class="text-3xl font-extrabold text-indigo-600 mt-2" id="card-ending-cash">Rp 0</h3>
+                <p class="text-xs text-slate-500 mt-1" id="card-runway-status">Modal Awal: Rp 150.000.000</p>
+            </div>
+        </div>
+
+        <!-- Dashboard Layout Tabs -->
+        <div class="flex space-x-1 border-b border-slate-200 mb-6 overflow-x-auto">
+            <button onclick="switchTab('tab-assumptions')" id="btn-tab-assumptions" class="px-6 py-3 font-semibold text-sm border-b-2 border-blue-600 text-blue-600 focus:outline-none transition-all whitespace-nowrap">
+                1. Lembar Asumsi & Harga
+            </button>
+            <button onclick="switchTab('tab-detailed-grid')" id="btn-tab-detailed-grid" class="px-6 py-3 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 focus:outline-none transition-all whitespace-nowrap">
+                2. Detail Bulanan 12 Bulan (P&L Grid)
+            </button>
+            <button onclick="switchTab('tab-pnl')" id="btn-tab-pnl" class="px-6 py-3 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 focus:outline-none transition-all whitespace-nowrap">
+                3. Ringkasan Kas P&L
+            </button>
+            <button onclick="switchTab('tab-charts')" id="btn-tab-charts" class="px-6 py-3 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 focus:outline-none transition-all whitespace-nowrap">
+                4. Visualisasi Grafik
+            </button>
+            <button onclick="switchTab('tab-reflection')" id="btn-tab-reflection" class="px-6 py-3 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 focus:outline-none transition-all whitespace-nowrap">
+                5. Cek Kelayakan VC (Evaluasi)
+            </button>
+        </div>
+
+        <!-- TAB 1: ASSUMPTIONS SHEET -->
+        <div id="tab-assumptions" class="tab-content block">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Left Input Panel -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Section: Pricing & Product Mix -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                            <span class="w-2.5 h-2.5 bg-blue-600 rounded-full mr-2"></span>
+                            Bauran Produk & Harga (Product Mix & AOV)
+                        </h2>
+                        <p class="text-xs text-slate-500 mb-6">Sesuaikan bauran penjualan paket untuk memperkirakan rata-rata nilai transaksi (AOV) 11 Advisory secara dinamis.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <!-- Product A -->
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <span class="text-xs font-bold text-slate-400 block mb-1">Paket A: Starter Legal</span>
+                                <input type="number" id="price-starter" value="499000" oninput="updateCalculations()" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 font-bold text-slate-800 focus:outline-none focus:border-blue-500">
+                                <div class="mt-4">
+                                    <label class="text-xs text-slate-500 flex justify-between">Bauran Unit: <span id="mix-starter-val" class="font-bold">60%</span></label>
+                                    <input type="range" id="mix-starter" min="0" max="100" value="60" oninput="adjustMix('starter')" class="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                                </div>
+                            </div>
+                            <!-- Product B -->
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <span class="text-xs font-bold text-slate-400 block mb-1">Paket B: UMKM Growth (Hero)</span>
+                                <input type="number" id="price-growth" value="1999000" oninput="updateCalculations()" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 font-bold text-slate-800 focus:outline-none focus:border-blue-500">
+                                <div class="mt-4">
+                                    <label class="text-xs text-slate-500 flex justify-between">Bauran Unit: <span id="mix-growth-val" class="font-bold">30%</span></label>
+                                    <input type="range" id="mix-growth" min="0" max="100" value="30" oninput="adjustMix('growth')" class="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                                </div>
+                            </div>
+                            <!-- Product C -->
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <span class="text-xs font-bold text-slate-400 block mb-1">Paket C: Scale-Up</span>
+                                <input type="number" id="price-scaleup" value="4500000" oninput="updateCalculations()" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 font-bold text-slate-800 focus:outline-none focus:border-blue-500">
+                                <div class="mt-4">
+                                    <label class="text-xs text-slate-500 flex justify-between">Bauran Unit: <span id="mix-scaleup-val" class="font-bold">10%</span></label>
+                                    <input type="range" id="mix-scaleup" min="0" max="100" value="10" oninput="adjustMix('scaleup')" class="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 p-4 bg-blue-50 text-blue-900 rounded-xl flex justify-between items-center text-sm font-semibold">
+                            <span>Estimasi Nilai Transaksi Rata-rata (AOV):</span>
+                            <span id="calculated-aov" class="text-lg font-bold">Rp 1.349.100</span>
+                        </div>
+                    </div>
+
+                    <!-- Section: Biaya Variabel (COGS) -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                            <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full mr-2"></span>
+                            Biaya Variabel (COGS per Unit)
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <!-- COGS A -->
+                            <div class="space-y-3">
+                                <h4 class="text-xs font-bold text-slate-500 uppercase">COGS Starter Legal</h4>
+                                <div>
+                                    <label class="text-[10px] text-slate-400 uppercase">Fee Zoom Lawyer</label>
+                                    <input type="number" id="cogs-starter-lawyer" value="150000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-slate-400 uppercase">Gateway & Admin</label>
+                                    <input type="number" id="cogs-starter-admin" value="25000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+                            <!-- COGS B -->
+                            <div class="space-y-3">
+                                <h4 class="text-xs font-bold text-slate-500 uppercase">COGS UMKM Growth</h4>
+                                <div>
+                                    <label class="text-[10px] text-slate-400 uppercase">Fee Mitra Lawyer</label>
+                                    <input type="number" id="cogs-growth-lawyer" value="400000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-slate-400 uppercase">Biaya Resmi PNBP</label>
+                                    <input type="number" id="cogs-growth-pnbp" value="500000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+                            <!-- COGS C -->
+                            <div class="space-y-3">
+                                <h4 class="text-xs font-bold text-slate-500 uppercase">COGS Scale-Up</h4>
+                                <div>
+                                    <label class="text-[10px] text-slate-400 uppercase">Fee Senior Lawyer</label>
+                                    <input type="number" id="cogs-scaleup-lawyer" value="1200000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-slate-400 uppercase">Biaya PNBP Ekspor</label>
+                                    <input type="number" id="cogs-scaleup-pnbp" value="800000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-2.5 py-1 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Biaya Tetap Operasional & Pemasaran -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                            <span class="w-2.5 h-2.5 bg-amber-500 rounded-full mr-2"></span>
+                            Biaya Tetap Bulanan & Pemasaran (Fixed Costs & Marketing)
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <h4 class="text-xs font-bold text-slate-500 uppercase">Struktur Payroll Gaji</h4>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="text-[10px] text-slate-400 uppercase">Gaji Founders</label>
+                                        <input type="number" id="fix-salary-founder" value="7500000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] text-slate-400 uppercase">Gaji Tech Dev</label>
+                                        <input type="number" id="fix-salary-tech" value="10000000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] text-slate-400 uppercase">Internal Lawyer / CS</label>
+                                        <input type="number" id="fix-salary-lawyer" value="6000000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] text-slate-400 uppercase">Digital Marketer</label>
+                                        <input type="number" id="fix-salary-marketing" value="4500000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <h4 class="text-xs font-bold text-slate-500 uppercase">Infrastruktur & Iklan</h4>
+                                <div class="space-y-3">
+                                    <div class="flex space-x-3">
+                                        <div class="w-1/2">
+                                            <label class="text-[10px] text-slate-400 uppercase">Sewa Kantor Lama</label>
+                                            <input type="number" id="fix-rent" value="5000000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500">
+                                        </div>
+                                        <div class="w-1/2">
+                                            <label class="text-[10px] text-slate-400 uppercase">AWS Cloud & SaaS</label>
+                                            <input type="number" id="fix-cloud" value="1500000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500">
+                                        </div>
+                                    </div>
+                                    <div class="flex space-x-3">
+                                        <div class="w-1/2">
+                                            <label class="text-[10px] text-slate-400 uppercase">Budget Iklan Digital</label>
+                                            <input type="number" id="fix-ad-budget" value="3000000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500">
+                                        </div>
+                                        <div class="w-1/2">
+                                            <label class="text-[10px] text-slate-400 uppercase">Cadangan Darurat</label>
+                                            <input type="number" id="fix-emergency" value="1500000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Input Panel (Volume & Investment Forecasting) -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                            <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full mr-2"></span>
+                            Pertumbuhan & Target Vol.
+                        </h2>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-xs text-slate-500 block mb-1">Target Penjualan Bulan 1 (Unit):</label>
+                                <input type="number" id="sales-m1" value="13" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-3 py-2 font-bold text-indigo-900 focus:outline-none focus:border-indigo-600">
+                            </div>
+                            
+                            <div>
+                                <label class="text-xs text-slate-500 flex justify-between">Pertumbuhan Bulanan (MoM): <span id="growth-rate-val" class="font-bold">10%</span></label>
+                                <input type="range" id="growth-rate" min="1" max="25" value="10" oninput="updateCalculations()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                            </div>
+
+                            <hr class="border-slate-100 my-4">
+
+                            <div>
+                                <label class="text-xs text-slate-500 block mb-1">Investasi Awal (Bootstrap/Angel):</label>
+                                <input type="number" id="investment-cap" value="150000000" oninput="updateCalculations()" class="w-full border border-slate-200 rounded-lg px-3 py-2 font-bold text-indigo-900 focus:outline-none focus:border-indigo-600">
+                            </div>
+
+                            <div class="p-3 bg-indigo-50 text-indigo-950 rounded-xl text-xs space-y-1">
+                                <p class="font-bold">🎯 Alokasi Target Dana (Rekomendasi VC):</p>
+                                <ul class="list-disc pl-4 space-y-0.5">
+                                    <li>M&A Kas Pertama: Rp 50.000.000</li>
+                                    <li>Infrastruktur & PT: Rp 30.000.000</li>
+                                    <li>Cadangan Kas Kerja: Rp 70.000.000</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- METRIK KELAYAKAN CANVAS (Adjusted from image_36e68b.png) -->
+                    <div class="bg-slate-900 text-white rounded-2xl shadow-md border border-slate-800 overflow-hidden">
+                        <div class="bg-blue-600 px-5 py-3.5 flex justify-between items-center">
+                            <span class="text-xs font-black uppercase tracking-wider">Metrik Kinerja (11 Advisory)</span>
+                            <span class="text-[10px] bg-slate-900 text-blue-400 font-extrabold px-2 py-0.5 rounded">REAL-TIME</span>
+                        </div>
+                        <div class="p-5 space-y-3.5 text-xs">
+                            <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+                                <span class="text-slate-400">Total Paket Terjual</span>
+                                <span class="font-bold text-white text-sm" id="metric-total-sold">0 Unit</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+                                <span class="text-slate-400">Total Pendapatan</span>
+                                <span class="font-bold text-white text-sm" id="metric-total-revenue">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+                                <span class="text-slate-400">Harga Pokok Penjualan (COGS)</span>
+                                <span class="font-bold text-red-400" id="metric-total-cogs">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+                                <span class="text-slate-400">Laba Kotor</span>
+                                <span class="font-bold text-emerald-400" id="metric-gross-profit">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+                                <span class="text-slate-400">Biaya Operasional</span>
+                                <span class="font-bold text-amber-500" id="metric-operating-costs">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+                                <span class="text-slate-400">Laba Operasional (EBITDA)</span>
+                                <span class="font-bold text-indigo-400" id="metric-operating-profit">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+                                <span class="text-slate-400">Pertumbuhan 12 Bulan (MoM)</span>
+                                <span class="font-bold text-blue-400" id="metric-revenue-growth">0%</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+                                <span class="text-slate-400">Bulan Titik Impas</span>
+                                <span class="font-bold text-amber-400" id="metric-bep-month">Bulan -</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-400">Kas yang Dibutuhkan s.d. BEP</span>
+                                <span class="font-bold text-rose-400" id="metric-cash-to-bep">Rp 0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TAB 2: DETAILED MONTHLY GRID (P&L GRID FROM image_36e5f1.png) -->
+        <div id="tab-detailed-grid" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+                    <div>
+                        <h2 class="text-lg font-bold">Laporan Laba Rugi Detil Bulanan (12 Bulan)</h2>
+                        <span class="text-xs text-slate-400">Struktur spreadsheet terperinci sesuai format audit finansial</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 uppercase font-bold tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-4 font-extrabold sticky left-0 bg-slate-100 z-10 w-64">Kategori Pengeluaran</th>
+                                <th class="py-3 px-3 text-center">Bulan 1</th>
+                                <th class="py-3 px-3 text-center">Bulan 2</th>
+                                <th class="py-3 px-3 text-center">Bulan 3</th>
+                                <th class="py-3 px-3 text-center">Bulan 4</th>
+                                <th class="py-3 px-3 text-center">Bulan 5</th>
+                                <th class="py-3 px-3 text-center">Bulan 6</th>
+                                <th class="py-3 px-3 text-center">Bulan 7</th>
+                                <th class="py-3 px-3 text-center">Bulan 8</th>
+                                <th class="py-3 px-3 text-center">Bulan 9</th>
+                                <th class="py-3 px-3 text-center">Bulan 10</th>
+                                <th class="py-3 px-3 text-center">Bulan 11</th>
+                                <th class="py-3 px-3 text-center">Bulan 12</th>
+                                <th class="py-3 px-4 text-right font-black bg-slate-200">Total Tahunan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailed-grid-body" class="divide-y divide-slate-200">
+                            <!-- Populated dynamically by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-500 italic">
+                    Catatan: Pajak, Bunga, Penyusutan, dll. tidak termasuk. Semua penjualan adalah bersih, setelah disesuaikan dengan pengembalian/ potongan harga.
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: PROJEKSI LABA RUGI (SIMPLE P&L TABLE) -->
+        <div id="tab-pnl" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+                    <div>
+                        <h2 class="text-lg font-bold">Ringkasan Aliran Kas & Saldo Akhir</h2>
+                        <span class="text-xs text-slate-400">Pembaruan otomatis berdasarkan perubahan lembar asumsi</span>
+                    </div>
+                    <button onclick="resetToDefaults()" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 px-4 py-1.5 rounded-lg text-xs font-semibold transition-all">
+                        Reset Ke Setelan Awal
+                    </button>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 uppercase text-[10px] font-extrabold tracking-wider border-b border-slate-200">
+                                <th class="py-4 px-6">Bulan</th>
+                                <th class="py-4 px-4 text-center">MoM Growth</th>
+                                <th class="py-4 px-4 text-center">Unit Terjual</th>
+                                <th class="py-4 px-4 text-right font-semibold text-blue-600">Pendapatan (Revenue)</th>
+                                <th class="py-4 px-4 text-right text-emerald-600">Total HPP (COGS)</th>
+                                <th class="py-4 px-4 text-right">Laba Kotor</th>
+                                <th class="py-4 px-4 text-right text-amber-600">Biaya Operasional (Burn)</th>
+                                <th class="py-4 px-4 text-right">Laba Bersih (EBITDA)</th>
+                                <th class="py-4 px-6 text-right font-bold text-indigo-600">Kas Akhir (Cash Balance)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pnl-table-body" class="text-xs divide-y divide-slate-100 font-medium">
+                            <!-- Populated dynamically by JS -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-slate-900 text-white font-extrabold text-xs" id="pnl-table-footer">
+                                <!-- Populated dynamically by JS -->
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: CHARTS -->
+        <div id="tab-charts" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Chart 1 -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <h3 class="text-sm font-bold text-slate-900 mb-4">Tren Pendapatan vs Total Biaya Operasional (12 Bulan)</h3>
+                    <div class="h-80 w-full relative">
+                        <canvas id="chart-rev-costs"></canvas>
+                    </div>
+                </div>
+                <!-- Chart 2 -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <h3 class="text-sm font-bold text-slate-900 mb-4">Proyeksi Posisi Kas Akhir (Cash Balance Tracker)</h3>
+                    <div class="h-80 w-full relative">
+                        <canvas id="chart-cash-balance"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: REFLECTION & VC CHECKPOINT -->
+        <div id="tab-reflection" class="tab-content hidden">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 space-y-8">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900">Evaluasi Mandiri Kelayakan Investasi VC</h2>
+                    <p class="text-sm text-slate-500 mt-1">Ujilah keandalan model bisnis dan asumsi finansial 11 Advisory dengan menjawab pertanyaan audit strategis di bawah ini.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- The Reflection Q&A -->
+                    <div class="space-y-6">
+                        <!-- Q1 -->
+                        <div class="p-5 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-start">
+                                <span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-[10px] mr-2">A</span>
+                                Apakah proyeksi pendapatan didasarkan pada pertumbuhan yang realistis?
+                            </h3>
+                            <p class="text-xs text-slate-600">Target MoM kita diatur pada 10%. Model roll-up memungkinkan transfer basis data klien dari firma hukum lama ke 11 Advisory, sehingga Month 1 dengan 13 unit penjualan sangat berdasar karena tidak dimulai dari nol mutlak.</p>
+                        </div>
+                        <!-- Q2 -->
+                        <div class="p-5 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-start">
+                                <span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-[10px] mr-2">B</span>
+                                Sudahkah kita memperhitungkan biaya tersembunyi (SaaS, PNBP, Legal)?
+                            </h3>
+                            <p class="text-xs text-slate-600">Ya. Kami secara eksplisit memisahkan biaya legalitas resmi (PNBP) di pos Biaya Variabel serta mengalokasikan pos khusus untuk cloud hosting AWS, biaya transaksi pembayaran digital, dan penambahan tim.</p>
+                        </div>
+                        <!-- Q3 -->
+                        <div class="p-5 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-start">
+                                <span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-[10px] mr-2">C</span>
+                                Apakah harga paket didasarkan pada kemampuan bayar UMKM & Freelancer?
+                            </h3>
+                            <p class="text-xs text-slate-600">Paket Starter seharga Rp 499.000 menargetkan freelancer yang sensitif harga. Sebaliknya, UMKM Growth Rp 1.999.000 dipatok jauh di bawah tagihan per jam firma hukum lama namun memiliki margin di atas 50% karena dibantu otomasi teknologi.</p>
+                        </div>
+                        <!-- Q4 -->
+                        <div class="p-5 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-start">
+                                <span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-[10px] mr-2">D</span>
+                                Apakah alokasi anggaran pemasaran sudah cukup?
+                            </h3>
+                            <p class="text-xs text-slate-600">Dengan alokasi Rp 3.000.000 per bulan ditambah gaji tim pemasaran, kami fokus pada saluran digital (SEO, Meta Ads) dan kemitraan strategis dengan komunitas inkubator UMKM guna mengamankan CAC yang rendah.</p>
+                        </div>
+                        <!-- Q5 -->
+                        <div class="p-5 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-start">
+                                <span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-[10px] mr-2">E</span>
+                                Apakah kita bersikap realistis terkait rekrutmen tim hukum & pengembang?
+                            </h3>
+                            <p class="text-xs text-slate-600">Alokasi gaji tim pengembang (Rp 10jt) dan pengacara internal (Rp 6jt) realistis untuk tahap awal di Indonesia. Ditambah komisi per proyek untuk lawyer eksternal guna memitigasi bengkaknya pengeluaran tetap.</p>
+                        </div>
+                    </div>
+
+                    <!-- VC Feedback Audit Board -->
+                    <div class="bg-slate-950 text-white p-8 rounded-2xl border border-slate-800 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-black uppercase text-blue-400 bg-blue-950 px-3 py-1 rounded-full border border-blue-800 tracking-wider">Hasil Audit VC</span>
+                            <h3 class="text-2xl font-bold mt-4">Analisis Kelayakan Investasi</h3>
+                            <p class="text-xs text-slate-400 mt-1">Kami menghitung skor kelayakan startupmu berdasarkan parameter angka finansial di lembar asumsi saat ini.</p>
+                            
+                            <div class="mt-8 space-y-4">
+                                <div class="flex justify-between items-center bg-slate-900 p-4 rounded-xl border border-slate-800">
+                                    <span class="text-xs text-slate-400">Rekomendasi Valuasi</span>
+                                    <span class="text-sm font-bold text-white">Pre-Seed / Seed Stage Capable</span>
+                                </div>
+                                <div class="flex justify-between items-center bg-slate-900 p-4 rounded-xl border border-slate-800">
+                                    <span class="text-xs text-slate-400">Kapasitas Margin Operasional</span>
+                                    <span class="text-sm font-bold text-emerald-400" id="vc-margin-text">0%</span>
+                                </div>
+                                <div class="flex justify-between items-center bg-slate-900 p-4 rounded-xl border border-slate-800">
+                                    <span class="text-xs text-slate-400">Durasi Runway (Modal Awal)</span>
+                                    <span class="text-sm font-bold text-amber-400" id="vc-runway-text">0 Bulan</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 pt-6 border-t border-slate-900 text-xs text-slate-400 space-y-2">
+                            <p class="font-bold text-white">Catatan Strategis Mentor Keuangan:</p>
+                            <p>Model bisnis hibrida kamu membuktikan bahwa dengan penghematan modal (*capital efficiency*), platform LegalTech dapat melampaui break-even point di tahun pertama jika mampu mengejar pertumbuhan bulanan di atas 8% MoM.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-500 text-center py-6 border-t border-slate-800 mt-12 text-xs">
+        <p>© 2026 11 Advisory. Hak Cipta Dilindungi. Dikembangkan Khusus Untuk Simulasi Venture Capital & LegalTech.</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        let chartRevCostsInstance = null;
+        let chartCashBalanceInstance = null;
+
+        function resetToDefaults() {
+            document.getElementById('price-starter').value = 499000;
+            document.getElementById('price-growth').value = 1999000;
+            document.getElementById('price-scaleup').value = 4500000;
+            
+            document.getElementById('mix-starter').value = 60;
+            document.getElementById('mix-growth').value = 30;
+            document.getElementById('mix-scaleup').value = 10;
+            
+            document.getElementById('mix-starter-val').innerText = '60%';
+            document.getElementById('mix-growth-val').innerText = '30%';
+            document.getElementById('mix-scaleup-val').innerText = '10%';
+
+            document.getElementById('cogs-starter-lawyer').value = 150000;
+            document.getElementById('cogs-starter-admin').value = 25000;
+            document.getElementById('cogs-growth-lawyer').value = 400000;
+            document.getElementById('cogs-growth-pnbp').value = 500000;
+            document.getElementById('cogs-scaleup-lawyer').value = 1200000;
+            document.getElementById('cogs-scaleup-pnbp').value = 800000;
+
+            document.getElementById('fix-salary-founder').value = 7500000;
+            document.getElementById('fix-salary-tech').value = 10000000;
+            document.getElementById('fix-salary-lawyer').value = 6000000;
+            document.getElementById('fix-salary-marketing').value = 4500000;
+            document.getElementById('fix-rent').value = 5000000;
+            document.getElementById('fix-cloud').value = 1500000;
+            document.getElementById('fix-ad-budget').value = 3000000;
+            document.getElementById('fix-emergency').value = 1500000;
+
+            document.getElementById('sales-m1').value = 13;
+            document.getElementById('growth-rate').value = 10;
+            document.getElementById('growth-rate-val').innerText = '10%';
+            document.getElementById('investment-cap').value = 150000000;
+
+            updateCalculations();
+        }
+
+        function adjustMix(changed) {
+            let s = parseInt(document.getElementById('mix-starter').value);
+            let g = parseInt(document.getElementById('mix-growth').value);
+            let u = parseInt(document.getElementById('mix-scaleup').value);
+
+            let sum = s + g + u;
+            if (sum !== 100) {
+                let diff = 100 - sum;
+                if (changed === 'starter') {
+                    g = Math.max(0, g + Math.round(diff * 0.7));
+                    u = Math.max(0, 100 - s - g);
+                } else if (changed === 'growth') {
+                    s = Math.max(0, s + Math.round(diff * 0.7));
+                    u = Math.max(0, 100 - g - s);
+                } else {
+                    s = Math.max(0, s + Math.round(diff * 0.7));
+                    g = Math.max(0, 100 - u - s);
+                }
+            }
+
+            document.getElementById('mix-starter').value = s;
+            document.getElementById('mix-growth').value = g;
+            document.getElementById('mix-scaleup').value = u;
+
+            document.getElementById('mix-starter-val').innerText = s + '%';
+            document.getElementById('mix-growth-val').innerText = g + '%';
+            document.getElementById('mix-scaleup-val').innerText = u + '%';
+
+            updateCalculations();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+                tab.classList.remove('block');
+            });
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId).classList.add('block');
+
+            const btnIds = ['btn-tab-assumptions', 'btn-tab-detailed-grid', 'btn-tab-pnl', 'btn-tab-charts', 'btn-tab-reflection'];
+            btnIds.forEach(id => {
+                const btn = document.getElementById(id);
+                if (id === 'btn-' + tabId) {
+                    btn.className = "px-6 py-3 font-semibold text-sm border-b-2 border-blue-600 text-blue-600 focus:outline-none transition-all whitespace-nowrap";
+                } else {
+                    btn.className = "px-6 py-3 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 focus:outline-none transition-all whitespace-nowrap";
+                }
+            });
+            
+            if (tabId === 'tab-charts') {
+                setTimeout(() => { triggerCharts(); }, 100);
+            }
+        }
+
+        function formatIDR(val) {
+            return 'Rp ' + Math.round(val).toLocaleString('id-ID');
+        }
+
+        function formatValueCompact(val, isCurrency = false) {
+            if (isCurrency) {
+                return formatIDR(val);
+            }
+            return Math.round(val).toLocaleString('id-ID');
+        }
+
+        function updateCalculations() {
+            // Get inputs
+            const pStarter = parseFloat(document.getElementById('price-starter').value) || 0;
+            const pGrowth = parseFloat(document.getElementById('price-growth').value) || 0;
+            const pScaleup = parseFloat(document.getElementById('price-scaleup').value) || 0;
+
+            const mStarter = (parseFloat(document.getElementById('mix-starter').value) || 0) / 100;
+            const mGrowth = (parseFloat(document.getElementById('mix-growth').value) || 0) / 100;
+            const mScaleup = (parseFloat(document.getElementById('mix-scaleup').value) || 0) / 100;
+
+            // COGS values
+            const cogsStarter = (parseFloat(document.getElementById('cogs-starter-lawyer').value) || 0) + 
+                                (parseFloat(document.getElementById('cogs-starter-admin').value) || 0);
+            const cogsGrowth = (parseFloat(document.getElementById('cogs-growth-lawyer').value) || 0) + 
+                               (parseFloat(document.getElementById('cogs-growth-pnbp').value) || 0) + (pGrowth * 0.03);
+            const cogsScaleup = (parseFloat(document.getElementById('cogs-scaleup-lawyer').value) || 0) + 
+                                (parseFloat(document.getElementById('cogs-scaleup-pnbp').value) || 0) + (pScaleup * 0.03);
+
+            // Blended Metrics
+            const blendedAOV = (pStarter * mStarter) + (pGrowth * mGrowth) + (pScaleup * mScaleup);
+            const blendedCOGS = (cogsStarter * mStarter) + (cogsGrowth * mGrowth) + (cogsScaleup * mScaleup);
+            document.getElementById('calculated-aov').innerText = formatIDR(blendedAOV);
+
+            // Fixed Cost Calculations
+            const salFounders = parseFloat(document.getElementById('fix-salary-founder').value) || 0;
+            const salTech = parseFloat(document.getElementById('fix-salary-tech').value) || 0;
+            const salLawyer = parseFloat(document.getElementById('fix-salary-lawyer').value) || 0;
+            const salMarketing = parseFloat(document.getElementById('fix-salary-marketing').value) || 0;
+            const rent = parseFloat(document.getElementById('fix-rent').value) || 0;
+            const cloud = parseFloat(document.getElementById('fix-cloud').value) || 0;
+            const ads = parseFloat(document.getElementById('fix-ad-budget').value) || 0;
+            const emg = parseFloat(document.getElementById('fix-emergency').value) || 0;
+
+            const totalMonthlyFixedBurn = salFounders + salTech + salLawyer + salMarketing + rent + cloud + ads + emg;
+
+            // Forecast variables
+            const m1Sales = parseFloat(document.getElementById('sales-m1').value) || 0;
+            const momGrowth = (parseFloat(document.getElementById('growth-rate').value) || 0) / 100;
+            document.getElementById('growth-rate-val').innerText = (momGrowth * 100).toFixed(0) + '%';
+
+            let initialInvestment = parseFloat(document.getElementById('investment-cap').value) || 0;
+
+            // Compute P&L Month-by-Month arrays
+            let tableHTML = '';
+            let currentVolume = m1Sales;
+            let currentCash = initialInvestment;
+            let bepMonthNum = -1;
+            let bepMonth = 'Tidak Tercapai';
+            
+            let totalY1Sold = 0;
+            let totalY1Rev = 0;
+            let totalY1COGS = 0;
+            let totalY1GrossProfit = 0;
+            let totalY1FixedBurn = 0;
+            let totalY1NetProfit = 0;
+
+            let revTrendData = [];
+            let costTrendData = [];
+            let cashBalanceData = [initialInvestment];
+            
+            let m1Revenue = 0;
+            let m12Revenue = 0;
+            let cumulativeLossToBep = 0;
+
+            // Arrays for image_36e5f1.png style detailed grid
+            let monthlyVolumes = [];
+            let monthlyRevenues = [];
+            let monthlyCOGSs = [];
+            let monthlyGrossProfits = [];
+            let monthlyNetProfits = [];
+
+            for (let month = 1; month <= 12; month++) {
+                if (month > 1) {
+                    currentVolume = currentVolume * (1 + momGrowth);
+                }
+
+                let monthlyRevenue = currentVolume * blendedAOV;
+                let monthlyCOGS = currentVolume * blendedCOGS;
+                let grossProfit = monthlyRevenue - monthlyCOGS;
+                let netProfit = grossProfit - totalMonthlyFixedBurn;
+
+                currentCash = currentCash + netProfit;
+
+                if (month === 1) m1Revenue = monthlyRevenue;
+                if (month === 12) m12Revenue = monthlyRevenue;
+
+                // Track BEP (When monthly net profit turns positive)
+                if (netProfit >= 0 && bepMonth === 'Tidak Tercapai') {
+                    bepMonth = 'Bulan ' + month;
+                    bepMonthNum = month;
+                }
+
+                // If BEP is not yet reached, accumulate the negative cash flow
+                if (bepMonthNum === -1 && netProfit < 0) {
+                    cumulativeLossToBep += Math.abs(netProfit);
+                }
+
+                // Sums
+                totalY1Sold += currentVolume;
+                totalY1Rev += monthlyRevenue;
+                totalY1COGS += monthlyCOGS;
+                totalY1GrossProfit += grossProfit;
+                totalY1FixedBurn += totalMonthlyFixedBurn;
+                totalY1NetProfit += netProfit;
+
+                // Push to arrays for detailed grid
+                monthlyVolumes.push(currentVolume);
+                monthlyRevenues.push(monthlyRevenue);
+                monthlyCOGSs.push(monthlyCOGS);
+                monthlyGrossProfits.push(grossProfit);
+                monthlyNetProfits.push(netProfit);
+
+                // Collect Chart data
+                revTrendData.push(monthlyRevenue);
+                costTrendData.push(monthlyCOGS + totalMonthlyFixedBurn);
+                cashBalanceData.push(currentCash);
+
+                // Row Render HTML
+                tableHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3 px-6 font-semibold">Bulan ${month}</td>
+                        <td class="py-3 px-4 text-center text-slate-500">${month === 1 ? '-' : (momGrowth * 100).toFixed(0) + '%'}</td>
+                        <td class="py-3 px-4 text-center font-bold">${Math.round(currentVolume)} Unit</td>
+                        <td class="py-3 px-4 text-right text-blue-600 font-bold">${formatIDR(monthlyRevenue)}</td>
+                        <td class="py-3 px-4 text-right text-emerald-600">${formatIDR(monthlyCOGS)}</td>
+                        <td class="py-3 px-4 text-right">${formatIDR(grossProfit)}</td>
+                        <td class="py-3 px-4 text-right text-amber-600">${formatIDR(totalMonthlyFixedBurn)}</td>
+                        <td class="py-3 px-4 text-right font-bold ${netProfit < 0 ? 'text-red-500' : 'text-emerald-600'}">${formatIDR(netProfit)}</td>
+                        <td class="py-3 px-6 text-right font-extrabold ${currentCash < 0 ? 'text-red-600 bg-red-50' : 'text-indigo-600'}">${formatIDR(currentCash)}</td>
+                    </tr>
+                `;
+            }
+
+            // Construct Rows for detailed tab (image_36e5f1.png equivalent structure)
+            const gridRows = [
+                { label: 'Volume Terjual (Unit)', values: monthlyVolumes, isCurrency: false, total: totalY1Sold, isMainHeader: false },
+                { label: 'Pendapatan', values: monthlyRevenues, isCurrency: true, total: totalY1Rev, isMainHeader: false },
+                { label: 'Harga Pokok Penjualan (COGS)', values: monthlyCOGSs, isCurrency: true, total: totalY1COGS, isMainHeader: false },
+                { label: 'Laba Kotor', values: monthlyGrossProfits, isCurrency: true, total: totalY1GrossProfit, isMainHeader: true, customStyle: 'bg-orange-50 font-bold text-orange-900 border-y border-orange-200' },
+                { label: 'Gaji Tim Pemasaran dan Penjualan', values: Array(12).fill(salMarketing), isCurrency: true, total: salMarketing * 12, isMainHeader: false },
+                { label: 'Pengeluaran Pemasaran & Iklan', values: Array(12).fill(ads), isCurrency: true, total: ads * 12, isMainHeader: false },
+                { label: 'Hosting & Penyimpanan Cloud', values: Array(12).fill(cloud), isCurrency: true, total: cloud * 12, isMainHeader: false },
+                { label: 'Gaji Pendiri / Manajemen', values: Array(12).fill(salFounders), isCurrency: true, total: salFounders * 12, isMainHeader: false },
+                { label: 'Gaji Tim Teknologi / Developer', values: Array(12).fill(salTech), isCurrency: true, total: salTech * 12, isMainHeader: false },
+                { label: 'Gaji Lainnya (Pengacara Internal)', values: Array(12).fill(salLawyer), isCurrency: true, total: salLawyer * 12, isMainHeader: false },
+                { label: 'Sewa, Administrasi, Perjalanan & Lainnya', values: Array(12).fill(rent + emg), isCurrency: true, total: (rent + emg) * 12, isMainHeader: false },
+                { label: 'Laba Operasional (EBITDA)', values: monthlyNetProfits, isCurrency: true, total: totalY1NetProfit, isMainHeader: true, customStyle: 'bg-orange-100 font-extrabold text-orange-950 border-y-2 border-orange-300' }
+            ];
+
+            let detailedGridHTML = '';
+            gridRows.forEach(row => {
+                let rowStyle = row.isMainHeader ? row.customStyle : 'hover:bg-slate-50 transition-colors';
+                detailedGridHTML += `<tr class="${rowStyle}">`;
+                detailedGridHTML += `<td class="py-3 px-4 font-bold sticky left-0 ${row.isMainHeader ? 'bg-orange-100' : 'bg-white'} border-r border-slate-100 z-10 w-64 shadow-sm">${row.label}</td>`;
+                
+                row.values.forEach(val => {
+                    detailedGridHTML += `<td class="py-3 px-3 text-center">${formatValueCompact(val, row.isCurrency)}</td>`;
+                });
+
+                detailedGridHTML += `<td class="py-3 px-4 text-right font-black bg-slate-200 border-l border-slate-300">${formatValueCompact(row.total, row.isCurrency)}</td>`;
+                detailedGridHTML += `</tr>`;
+            });
+
+            document.getElementById('detailed-grid-body').innerHTML = detailedGridHTML;
+
+            // SIMPLE TABLE FOOTER
+            const footerHTML = `
+                <td class="py-4 px-6 uppercase">Total Tahun ke-1</td>
+                <td class="py-4 px-4 text-center">-</td>
+                <td class="py-4 px-4 text-center">~${Math.round(totalY1Sold)} Unit</td>
+                <td class="py-4 px-4 text-right text-blue-400">${formatIDR(totalY1Rev)}</td>
+                <td class="py-4 px-4 text-right text-emerald-400">${formatIDR(totalY1COGS)}</td>
+                <td class="py-4 px-4 text-right">${formatIDR(totalY1GrossProfit)}</td>
+                <td class="py-4 px-4 text-right text-amber-400">${formatIDR(totalY1FixedBurn)}</td>
+                <td class="py-4 px-4 text-right text-emerald-400">${formatIDR(totalY1NetProfit)}</td>
+                <td class="py-4 px-6 text-right text-indigo-400 font-black">${formatIDR(currentCash)}</td>
+            `;
+
+            document.getElementById('pnl-table-body').innerHTML = tableHTML;
+            document.getElementById('pnl-table-footer').innerHTML = footerHTML;
+
+            // Calculate annual growth percentage between Month 12 and Month 1
+            const annualGrowthPct = m1Revenue > 0 ? ((m12Revenue - m1Revenue) / m1Revenue) * 100 : 0;
+
+            // Update top dashboard Cards
+            document.getElementById('card-total-revenue').innerText = formatIDR(totalY1Rev);
+            const grossMarginPct = totalY1Rev > 0 ? (totalY1GrossProfit / totalY1Rev) * 100 : 0;
+            document.getElementById('card-gross-margin').innerText = grossMarginPct.toFixed(1) + '%';
+            document.getElementById('card-bep-month').innerText = bepMonth;
+            document.getElementById('card-ending-cash').innerText = formatIDR(currentCash);
+
+            // Update the integrated canvas metrics from image_36e68b.png
+            document.getElementById('metric-total-sold').innerText = Math.round(totalY1Sold).toLocaleString('id-ID') + ' Unit';
+            document.getElementById('metric-total-revenue').innerText = formatIDR(totalY1Rev);
+            document.getElementById('metric-total-cogs').innerText = formatIDR(totalY1COGS);
+            document.getElementById('metric-gross-profit').innerText = formatIDR(totalY1GrossProfit);
+            document.getElementById('metric-operating-costs').innerText = formatIDR(totalY1FixedBurn);
+            document.getElementById('metric-operating-profit').innerText = formatIDR(totalY1NetProfit);
+            document.getElementById('metric-revenue-growth').innerText = annualGrowthPct.toFixed(0) + '%';
+            document.getElementById('metric-bep-month').innerText = bepMonth;
+            document.getElementById('metric-cash-to-bep').innerText = formatIDR(cumulativeLossToBep);
+
+            // Runway evaluation based on Cash Balance
+            let runwayStatus = '';
+            if (currentCash < 0) {
+                runwayStatus = '⚠️ Uang kas habis sebelum akhir tahun!';
+                document.getElementById('card-runway-status').className = "text-xs text-red-500 mt-1 font-bold";
+            } else {
+                runwayStatus = '✅ Kas aman untuk 12 bulan penuh.';
+                document.getElementById('card-runway-status').className = "text-xs text-emerald-600 mt-1 font-bold";
+            }
+            document.getElementById('card-runway-status').innerText = runwayStatus;
+
+            // Update Tab 5 VC panel values
+            document.getElementById('vc-margin-text').innerText = grossMarginPct.toFixed(1) + '%';
+            document.getElementById('vc-runway-text').innerText = currentCash > 0 ? '12+ Bulan (Kas Aman)' : 'Kas Habis Sebelum Akhir Tahun';
+
+            // Store data globally to update charts later
+            window.latestRevData = revTrendData;
+            window.latestCostData = costTrendData;
+            window.latestCashData = cashBalanceData;
+        }
+
+        function triggerCharts() {
+            const ctxRevCosts = document.getElementById('chart-rev-costs').getContext('2d');
+            const ctxCash = document.getElementById('chart-cash-balance').getContext('2d');
+
+            if (chartRevCostsInstance) chartRevCostsInstance.destroy();
+            if (chartCashBalanceInstance) chartCashBalanceInstance.destroy();
+
+            const labels = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'B12'];
+
+            chartRevCostsInstance = new Chart(ctxRevCosts, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Pendapatan (Revenue)',
+                            data: window.latestRevData || [],
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Total Biaya (HPP + Ops)',
+                            data: window.latestCostData || [],
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2.5,
+                            borderDash: [5, 5],
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) { return 'Rp ' + (value/1e6).toFixed(1) + ' Jt'; }
+                            }
+                        }
+                    }
+                }
+            });
+
+            chartCashBalanceInstance = new Chart(ctxCash, {
+                type: 'bar',
+                data: {
+                    labels: ['Mulai', ...labels],
+                    datasets: [
+                        {
+                            label: 'Aliran Kas Bersih (Rp)',
+                            data: window.latestCashData || [],
+                            backgroundColor: function(context) {
+                                const index = context.dataIndex;
+                                const value = context.dataset.data[index];
+                                return value < 0 ? 'rgba(239, 68, 68, 0.85)' : 'rgba(79, 70, 229, 0.85)';
+                            },
+                            borderRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function(value) { return 'Rp ' + (value/1e6).toFixed(1) + ' Jt'; }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.onload = function() {
+            resetToDefaults();
+        };
+    </script>
+</body>
+</html>
